@@ -24,3 +24,112 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@keyframes floatDown {
+  0% {
+    transform: translateY(-10%) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(100vh) translateX(20px) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+@keyframes floatSide {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(20px); }
+}
+
+.heart {
+  position: absolute;
+  font-size: 1.5rem;
+  color: #ff4d4d;
+  pointer-events: none;
+  z-index: 50;
+  will-change: transform, opacity;
+  animation: 
+    floatDown 8s linear forwards,
+    floatSide 4s ease-in-out infinite;
+  opacity: 0;
+}
+
+/* Product Grid Hover Effects */
+.group:hover .group-hover\:opacity-100 {
+  opacity: 1;
+}
+
+.group:hover .group-hover\:opacity-90 {
+  opacity: 0.9;
+}
+
+/* Smooth transitions */
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+/* Button hover effect */
+.hover\:bg-amber-700:hover {
+  background-color: #b45309;
+}
+
+
+/* Occasions Carousel */
+.swiper-button-prev-occasions::after,
+.swiper-button-next-occasions::after {
+  content: none;
+}
+
+.swiper-button-prev-occasions.swiper-button-disabled,
+.swiper-button-next-occasions.swiper-button-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Hide scrollbar */
+.swiper {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.swiper::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hover effects */
+.swiper-slide {
+  transition: transform 0.3s ease;
+}
+.swiper-slide:hover {
+  transform: translateY(-5px);
+}
+
+
+/* Custom scrollbar */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}

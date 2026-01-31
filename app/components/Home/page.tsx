@@ -106,24 +106,6 @@ const Hero = () => {
                         </SwiperSlide>
                     ))}
                 </Swiper>
-                <div className="fixed top-0 left-10 w-full h-screen overflow-hidden z-50 pointer-events-none">
-                    {[...Array(5)].map((_, i) => (
-                        <div
-                            key={i}
-                            className="absolute text-red-500 text-3xl opacity-0"
-                            style={{
-                                left: `${10 + (i * 15)}%`,
-                                animationDelay: `${i * 2}s`,
-                                animationName: 'floatDown, floatSide',
-                                animationDuration: `${8 + (i * 2)}s, ${4 + (i % 3)}s`,
-                                animationIterationCount: 'infinite',
-                                animationTimingFunction: 'linear, ease-in-out'
-                            }}
-                        >
-                            ❤️
-                        </div>
-                    ))}
-                </div>
             </div>
 
             {/* Marquee Section */}
@@ -225,54 +207,56 @@ const Hero = () => {
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 px-4">
                             {products.slice(0, 8).map((product, index) => (
-                                <div key={product.id || index} className="group text-center">
-                                    <div className="mx-auto mb-6 h-80 w-64 flex items-center justify-center relative overflow-hidden">
-                                        <img
-                                            src={products[0]?.imageUrl || `/images/home-img-${9 + index}.jpeg`}
-                                            alt={products[0]?.productName || `Product ${index + 1}`}
-                                            className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
-                                            onError={(e) => {
-                                                e.currentTarget.src = `/images/home-img-${9 + index}.jpeg`;
-                                            }}
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                                            <h3 className="text-white text-xl font-bold mb-2 drop-shadow-lg">
-                                                {products[0]?.productName || `Product ${index + 1}`}
-                                            </h3>
-                                            {products[0]?.price && (
-                                                <button className="bg-black text-white px-6 py-2 text-sm font-medium transition-all transform hover:scale-105 hover:bg-amber-600 mx-auto w-40">
-                                                    ₹{products[0]?.price}
-                                                </button>
+                                <Link key={product.id || index} href={`/product/${product.id}`}>
+                                    <div className="group text-center cursor-pointer">
+                                        <div className="mx-auto mb-6 h-80 w-64 flex items-center justify-center relative overflow-hidden">
+                                            <img
+                                                src={product.imageUrl || `/images/home-img-${9 + index}.jpeg`}
+                                                alt={product.productName || `Product ${index + 1}`}
+                                                className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
+                                                onError={(e) => {
+                                                    e.currentTarget.src = `/images/home-img-${9 + index}.jpeg`;
+                                                }}
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                                                <h3 className="text-white text-xl font-bold mb-2 drop-shadow-lg">
+                                                    {product.productName || `Product ${index + 1}`}
+                                                </h3>
+                                                {product.price && (
+                                                    <button className="bg-black text-white px-6 py-2 text-sm font-medium transition-all transform hover:scale-105 hover:bg-amber-600 mx-auto w-40">
+                                                        ₹{product.price}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="p-4 bg-white">
+                                            <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                                                {product.productName || `Product ${index + 1}`}
+                                            </h4>
+                                            {product.price && (
+                                                <div className="flex justify-center items-center mb-2">
+                                                    <span className="text-amber-600 font-bold text-lg">₹{product.price}</span>
+                                                    {product.originalPrice && (
+                                                        <span className="text-gray-500 line-through text-sm ml-2">₹{product.originalPrice}</span>
+                                                    )}
+                                                </div>
+                                            )}
+                                            {product.rating && (
+                                                <div className="flex items-center justify-center mb-2">
+                                                    <div className="flex text-amber-400">
+                                                        {'★'.repeat(Math.floor(product.rating))}
+                                                    </div>
+                                                    <span className="text-gray-500 text-sm ml-2">({product.rating})</span>
+                                                </div>
+                                            )}
+                                            {product.description && (
+                                                <p className="text-gray-600 text-sm text-center">
+                                                    {product.description}
+                                                </p>
                                             )}
                                         </div>
                                     </div>
-                                    <div className="p-4 bg-white">
-                                        <h4 className="text-lg font-semibold text-gray-900 mb-2">
-                                            {product.productName || `Product ${index + 1}`}
-                                        </h4>
-                                        {product.price && (
-                                            <div className="flex justify-center items-center mb-2">
-                                                <span className="text-amber-600 font-bold text-lg">₹{product.price}</span>
-                                                {product.originalPrice && (
-                                                    <span className="text-gray-500 line-through text-sm ml-2">₹{product.originalPrice}</span>
-                                                )}
-                                            </div>
-                                        )}
-                                        {product.rating && (
-                                            <div className="flex items-center justify-center mb-2">
-                                                <div className="flex text-amber-400">
-                                                    {'★'.repeat(Math.floor(product.rating))}
-                                                </div>
-                                                <span className="text-gray-500 text-sm ml-2">({product.rating})</span>
-                                            </div>
-                                        )}
-                                        {product.description && (
-                                            <p className="text-gray-600 text-sm text-center">
-                                                {product.description}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
+                                </Link>
                             ))}
                         </div>
                     )}
@@ -324,11 +308,6 @@ const Hero = () => {
                         </button>
                     </div>
                 </div>
-
-                {/* Floating Hearts Decoration */}
-                <span className="absolute top-20 right-40 w-4 h-4 bg-red-500 rounded-full opacity-70 animate-float"></span>
-                <span className="absolute bottom-24 right-20 w-3 h-3 bg-red-400 rounded-full opacity-60 animate-float delay-200"></span>
-                <span className="absolute top-1/2 right-10 w-5 h-5 bg-red-600 rounded-full opacity-50 animate-float delay-500"></span>
             </section>
 
 

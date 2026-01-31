@@ -3,7 +3,7 @@
 import React, { useState, useEffect, use } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ShoppingCart, Heart, Share2, Star, Truck, Shield, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Star } from 'lucide-react';
 
 interface Product {
     id?: string;
@@ -15,27 +15,22 @@ interface Product {
     isActive?: string;
     description?: string;
     imageUrl?: string;
-    imagePublicId?: string;
     imageUrl2?: string;
-    imagePublicId2?: string;
     imageUrl3?: string;
-    imagePublicId3?: string;
     imageUrl4?: string;
-    imagePublicId4?: string;
     imageUrl5?: string;
-    imagePublicId5?: string;
     category?: string;
-    date?: string;
-    time?: string;
     reviews?: any[];
 }
 
-export default function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
-    const [product, setProduct] = useState<Product | null>(null);
+export default function ProductDetail({ params }: { params: { id: string } }) {
+    const [product, setProduct] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const [selectedImage, setSelectedImage] = useState(0);
     const [quantity, setQuantity] = useState(1);
-    const [isWishlisted, setIsWishlisted] = useState(false);
+    const [cartLoading, setCartLoading] = useState(false);
+    const [cartMessage, setCartMessage] = useState('');
     
     const resolvedParams = use(params);
 
@@ -55,6 +50,54 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
         }
     };
 
+    const addToCart = async () => {
+        // Check if user is logged in
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setCartMessage('Please login to add items to cart');
+            setTimeout(() => setCartMessage(''), 3000);
+            return;
+        }
+
+        setCartLoading(true);
+        setCartMessage('');
+
+        try {
+            const response = await fetch(`http://localhost:8085/user/cart/add/${product.id}?quantity=${quantity}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setCartMessage('Product added to cart successfully!');
+                // Reset quantity after successful addition
+                setQuantity(1);
+            } else if (response.status === 401) {
+                // Token expired or invalid, clear it and redirect to login
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                setCartMessage('Session expired. Please login again.');
+                setTimeout(() => {
+                    window.location.href = '/auth/google';
+                }, 2000);
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                setCartMessage(`Failed to add to cart: ${errorData.message || 'Please try again'}`);
+            }
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            setCartMessage('Network error. Please try again.');
+        } finally {
+            setCartLoading(false);
+            // Clear message after 3 seconds
+            setTimeout(() => setCartMessage(''), 3000);
+        }
+    };
+
     const images = [
         product?.imageUrl,
         product?.imageUrl2,
@@ -63,32 +106,20 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
         product?.imageUrl5
     ].filter(Boolean);
 
-    const handleAddToCart = () => {
-        // Add to cart logic here
-        console.log('Added to cart:', product?.productName, 'Quantity:', quantity);
-    };
-
-    const handleBuyNow = () => {
-        // Buy now logic here
-        console.log('Buy now:', product?.productName, 'Quantity:', quantity);
-    };
-
-    const handleShare = () => {
-        if (navigator.share) {
-            navigator.share({
-                title: product?.productName,
-                text: product?.description,
-                url: window.location.href
-            });
-        }
-    };
-
     if (loading) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="text-center">
-                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600"></div>
-                    <p className="mt-4 text-gray-600">Loading product details...</p>
+            <div style={{ minHeight: '100vh', backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ textAlign: 'center' }}>
+                    <div style={{ 
+                        display: 'inline-block', 
+                        width: '48px', 
+                        height: '48px', 
+                        border: '4px solid #f3f3f3', 
+                        borderTop: '4px solid #d97706', 
+                        borderRadius: '50%', 
+                        animation: 'spin 1s linear infinite' 
+                    }}></div>
+                    <p style={{ marginTop: '16px', color: '#6b7280' }}>Loading...</p>
                 </div>
             </div>
         );
@@ -96,10 +127,10 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
 
     if (!product) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="text-center">
-                    <h1 className="text-2xl font-bold text-gray-900 mb-4">Product Not Found</h1>
-                    <Link href="/" className="text-amber-600 hover:text-amber-700 font-medium">
+            <div style={{ minHeight: '100vh', backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ textAlign: 'center' }}>
+                    <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', marginBottom: '16px' }}>Product Not Found</h1>
+                    <Link href="/" style={{ color: '#d97706', textDecoration: 'none', fontWeight: '500' }}>
                         Return to Home
                     </Link>
                 </div>
@@ -108,214 +139,259 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50">
-            {/* Navigation */}
-            <nav className="bg-white shadow-sm sticky top-0 z-40">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-center h-16">
-                        <Link href="/" className="flex items-center space-x-2 text-amber-600 hover:text-amber-700">
-                            <ArrowLeft className="w-5 h-5" />
-                            <span className="font-medium">Back</span>
-                        </Link>
-                        <div className="flex items-center space-x-4">
-                            <button 
-                                onClick={() => setIsWishlisted(!isWishlisted)}
-                                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-                            >
-                                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'}`} />
-                            </button>
-                            <button 
-                                onClick={handleShare}
-                                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-                            >
-                                <Share2 className="w-5 h-5 text-gray-600" />
-                            </button>
-                        </div>
-                    </div>
+        <div style={{ minHeight: '100vh', backgroundColor: 'white', margin: 0, padding: 0 }}>
+            {/* Simple Back Link - No Banner */}
+            <div style={{ backgroundColor: 'white', borderBottom: '1px solid #e5e7eb' }}>
+                <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '12px 16px' }}>
+                    <Link href="/" style={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        color: '#6b7280', 
+                        textDecoration: 'none',
+                        fontSize: '14px'
+                    }}>
+                        <ArrowLeft size={16} style={{ marginRight: '8px' }} />
+                        Back
+                    </Link>
                 </div>
-            </nav>
+            </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                    {/* Product Images */}
-                    <div className="space-y-4">
-                        <div className="relative overflow-hidden rounded-2xl bg-white shadow-xl">
-                            <div className="aspect-square relative">
-                                <Image
-                                    src={images[selectedImage] || '/images/placeholder.jpg'}
-                                    alt={product.productName}
-                                    fill
-                                    className="object-cover hover:scale-105 transition-transform duration-700"
-                                />
-                                {product.discount && (
-                                    <div className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-                                        {product.discount}% OFF
-                                    </div>
-                                )}
-                            </div>
+            {/* Product Content - NO BANNER */}
+            <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '32px 16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px' }}>
+                    {/* Product Image - NOT A BANNER */}
+                    <div>
+                        <div style={{ 
+                            position: 'relative', 
+                            backgroundColor: '#f9fafb', 
+                            borderRadius: '8px', 
+                            overflow: 'hidden',
+                            width: '100%',
+                            aspectRatio: '1'
+                        }}>
+                            <Image
+                                src={images[selectedImage] || '/images/placeholder.jpg'} 
+                                alt={product.productName || 'Product'}
+                                fill
+                                style={{ objectFit: 'contain' }}
+                                priority
+                            />
+                            {product.discount && (
+                                <div style={{
+                                    position: 'absolute',
+                                    top: '16px',
+                                    left: '16px',
+                                    backgroundColor: '#ef4444',
+                                    color: 'white',
+                                    padding: '4px 12px',
+                                    borderRadius: '9999px',
+                                    fontSize: '14px',
+                                    fontWeight: 'bold'
+                                }}>
+                                    {product.discount}% OFF
+                                </div>
+                            )}
                         </div>
                         
-                        {/* Thumbnail Gallery */}
-                        <div className="flex space-x-2 overflow-x-auto pb-2">
-                            {images.map((image, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => setSelectedImage(index)}
-                                    className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all ${
-                                        selectedImage === index 
-                                            ? 'border-amber-500 shadow-lg' 
-                                            : 'border-gray-200 hover:border-gray-300'
-                                    }`}
-                                >
-                                    <Image
-                                        src={image || '/images/placeholder.jpg'}
-                                        alt={`${product.productName} ${index + 1}`}
-                                        fill
-                                        className="object-cover"
-                                    />
-                                </button>
-                            ))}
-                        </div>
+                        {/* Thumbnails */}
+                        {images.length > 1 && (
+                            <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
+                                {images.map((image, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => setSelectedImage(index)}
+                                        style={{
+                                            flexShrink: 0,
+                                            width: '80px',
+                                            height: '80px',
+                                            borderRadius: '8px',
+                                            overflow: 'hidden',
+                                            border: selectedImage === index ? '2px solid #d97706' : '2px solid #e5e7eb',
+                                            position: 'relative',
+                                            cursor: 'pointer'
+                                        }}
+                                    >
+                                        <Image
+                                            src={image}
+                                            alt={`Thumbnail ${index + 1}`}
+                                            fill
+                                            style={{ objectFit: 'contain' }}
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Product Details */}
-                    <div className="space-y-6">
-                        {/* Product Title */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                         <div>
-                            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+                            <h1 style={{ fontSize: '32px', fontWeight: 'bold', color: '#111827', marginBottom: '8px' }}>
                                 {product.productName}
                             </h1>
-                            <div className="flex items-center space-x-4">
-                                <div className="flex items-center">
-                                    {[...Array(5)].map((_, i) => (
-                                        <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                                    ))}
-                                    <span className="ml-2 text-sm text-gray-600">(4.5)</span>
-                                </div>
-                                <span className="text-sm text-gray-500">|</span>
-                                <span className="text-sm text-gray-600">
-                                    {product.reviews?.length || 0} Reviews
-                                </span>
+                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                                {[...Array(5)].map((_, i) => (
+                                    <Star key={i} size={16} style={{ color: '#fbbf24', fill: '#fbbf24' }} />
+                                ))}
+                                <span style={{ marginLeft: '8px', fontSize: '14px', color: '#6b7280' }}>(4.5)</span>
                             </div>
                         </div>
 
-                        {/* Price */}
-                        <div className="space-y-2">
-                            <div className="flex items-baseline space-x-3">
-                                <span className="text-4xl font-bold text-amber-600">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
+                                <span style={{ fontSize: '36px', fontWeight: 'bold', color: '#d97706' }}>
                                     ₹{product.price}
                                 </span>
                                 {product.originalPrice && (
-                                    <span className="text-xl text-gray-500 line-through">
+                                    <span style={{ fontSize: '20px', color: '#6b7280', textDecoration: 'line-through' }}>
                                         ₹{product.originalPrice}
                                     </span>
                                 )}
                             </div>
-                            {product.discount && (
-                                <div className="inline-flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
-                                    You save ₹{(parseFloat(product.originalPrice || '0') - parseFloat(product.price || '0')).toFixed(2)}
-                                </div>
-                            )}
                         </div>
 
-                        {/* Description */}
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Description</h3>
-                            <p className="text-gray-600 leading-relaxed">
+                            <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', marginBottom: '8px' }}>Description</h3>
+                            <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
                                 {product.description}
                             </p>
                         </div>
 
-                        {/* Quantity Selector */}
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Quantity</h3>
-                            <div className="flex items-center space-x-3">
+                            <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', marginBottom: '8px' }}>Quantity</h3>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                 <button
                                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                    className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                                    style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '8px',
+                                        border: '1px solid #d1d5db',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        backgroundColor: 'white'
+                                    }}
                                 >
-                                    <span className="text-xl">−</span>
+                                    −
                                 </button>
                                 <input
                                     type="number"
                                     value={quantity}
                                     onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                                    className="w-20 h-10 text-center border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                                    style={{
+                                        width: '80px',
+                                        height: '40px',
+                                        textAlign: 'center',
+                                        border: '1px solid #d1d5db',
+                                        borderRadius: '8px'
+                                    }}
                                 />
                                 <button
                                     onClick={() => setQuantity(quantity + 1)}
-                                    className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                                    style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '8px',
+                                        border: '1px solid #d1d5db',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        backgroundColor: 'white'
+                                    }}
                                 >
-                                    <span className="text-xl">+</span>
+                                    +
                                 </button>
-                                <span className="text-sm text-gray-500 ml-4">
-                                    {product.quantity} available
-                                </span>
                             </div>
                         </div>
 
-                        {/* Action Buttons */}
-                        <div className="space-y-3">
-                            <button
-                                onClick={handleAddToCart}
-                                className="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-white py-4 rounded-xl font-semibold text-lg hover:from-amber-600 hover:to-amber-700 transform hover:scale-[1.02] transition-all duration-200 shadow-lg flex items-center justify-center space-x-2"
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {/* Cart Message */}
+                            {cartMessage && (
+                                <div style={{
+                                    padding: '12px 16px',
+                                    borderRadius: '8px',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                    backgroundColor: cartMessage.includes('successfully') ? '#f0fdf4' : '#fef2f2',
+                                    color: cartMessage.includes('successfully') ? '#166534' : '#dc2626',
+                                    border: `1px solid ${cartMessage.includes('successfully') ? '#bbf7d0' : '#fecaca'}`
+                                }}>
+                                    {cartMessage}
+                                </div>
+                            )}
+                            
+                            <button 
+                                onClick={addToCart}
+                                disabled={cartLoading}
+                                style={{
+                                    width: '100%',
+                                    backgroundColor: cartLoading ? '#92400e' : '#d97706',
+                                    color: 'white',
+                                    padding: '16px',
+                                    borderRadius: '12px',
+                                    fontSize: '18px',
+                                    fontWeight: '600',
+                                    cursor: cartLoading ? 'not-allowed' : 'pointer',
+                                    border: 'none',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px',
+                                    opacity: cartLoading ? 0.7 : 1
+                                }}
                             >
-                                <ShoppingCart className="w-5 h-5" />
-                                <span>Add to Cart</span>
+                                {cartLoading ? (
+                                    <>
+                                        <div style={{
+                                            width: '20px',
+                                            height: '20px',
+                                            border: '2px solid #ffffff',
+                                            borderTop: '2px solid transparent',
+                                            borderRadius: '50%',
+                                            animation: 'spin 1s linear infinite'
+                                        }}></div>
+                                        <span>Adding...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <ShoppingCart size={20} />
+                                        <span>Add to Cart</span>
+                                    </>
+                                )}
                             </button>
-                            <button
-                                onClick={handleBuyNow}
-                                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white py-4 rounded-xl font-semibold text-lg hover:from-gray-800 hover:to-gray-700 transform hover:scale-[1.02] transition-all duration-200 shadow-lg"
-                            >
+                            <button style={{
+                                width: '100%',
+                                backgroundColor: '#111827',
+                                color: 'white',
+                                padding: '16px',
+                                borderRadius: '12px',
+                                fontSize: '18px',
+                                fontWeight: '600',
+                                cursor: 'pointer',
+                                border: 'none'
+                            }}>
                                 Buy Now
                             </button>
                         </div>
 
-                        {/* Features */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
-                            <div className="flex items-center space-x-3 p-3 bg-amber-50 rounded-lg">
-                                <Truck className="w-5 h-5 text-amber-600" />
+                        <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '24px', fontSize: '14px' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                                 <div>
-                                    <p className="text-sm font-medium text-gray-900">Free Delivery</p>
-                                    <p className="text-xs text-gray-600">On orders above ₹999</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center space-x-3 p-3 bg-amber-50 rounded-lg">
-                                <Shield className="w-5 h-5 text-amber-600" />
-                                <div>
-                                    <p className="text-sm font-medium text-gray-900">Secure Payment</p>
-                                    <p className="text-xs text-gray-600">100% Protected</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center space-x-3 p-3 bg-amber-50 rounded-lg">
-                                <RefreshCw className="w-5 h-5 text-amber-600" />
-                                <div>
-                                    <p className="text-sm font-medium text-gray-900">Easy Returns</p>
-                                    <p className="text-xs text-gray-600">7 Days Policy</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Product Info */}
-                        <div className="border-t pt-6">
-                            <div className="grid grid-cols-2 gap-4 text-sm">
-                                <div>
-                                    <span className="text-gray-500">Category:</span>
-                                    <span className="ml-2 font-medium text-gray-900">{product.category}</span>
+                                    <span style={{ color: '#6b7280' }}>Category:</span>
+                                    <span style={{ marginLeft: '8px', fontWeight: '500', color: '#111827' }}>{product.category}</span>
                                 </div>
                                 <div>
-                                    <span className="text-gray-500">Availability:</span>
-                                    <span className={`ml-2 font-medium ${product.isActive === 'true' ? 'text-green-600' : 'text-red-600'}`}>
+                                    <span style={{ color: '#6b7280' }}>Availability:</span>
+                                    <span style={{ 
+                                        marginLeft: '8px', 
+                                        fontWeight: '500', 
+                                        color: product.isActive === 'true' ? '#059669' : '#dc2626' 
+                                    }}>
                                         {product.isActive === 'true' ? 'In Stock' : 'Out of Stock'}
                                     </span>
-                                </div>
-                                <div>
-                                    <span className="text-gray-500">Product ID:</span>
-                                    <span className="ml-2 font-medium text-gray-900">{product.id}</span>
-                                </div>
-                                <div>
-                                    <span className="text-gray-500">Added on:</span>
-                                    <span className="ml-2 font-medium text-gray-900">{product.date}</span>
                                 </div>
                             </div>
                         </div>

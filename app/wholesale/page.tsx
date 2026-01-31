@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import Navbar from '../components/Navbar/page';
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 interface Product {
   id?: string;
@@ -79,40 +80,42 @@ export default function Wholesale() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
           {latestProducts.filter(product => product.category === 'WholeSale').slice(0, 3).map((product, index) => (
-            <div key={product.id || index} className="group relative">
-              <div className="relative overflow-hidden bg-white rounded-t-[150px]">
-                <img
-                  src={product.imageUrl || `/images/home-img${18 + index}.jpg`}
-                  alt={product.productName || "Wholesale Product"}
-                  className="w-full h-64 object-cover group-hover:opacity-90 transition-opacity rounded-t-2xl"
-                  onError={(e) => {
-                    e.currentTarget.src = `/images/home-img${18 + index}.jpg`;
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-t-2xl"></div>
-                <button className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white text-amber-600 px-6 py-2 rounded-full font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  SHOP NOW
-                </button>
+            <Link key={product.id || index} href={`/product/${product.id}`}>
+              <div className="group relative cursor-pointer">
+                <div className="relative overflow-hidden bg-white rounded-t-[150px]">
+                  <img
+                    src={product.imageUrl || `/images/home-img${18 + index}.jpg`}
+                    alt={product.productName || "Wholesale Product"}
+                    className="w-full h-64 object-cover group-hover:opacity-90 transition-opacity rounded-t-2xl"
+                    onError={(e) => {
+                      e.currentTarget.src = `/images/home-img${18 + index}.jpg`;
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-t-2xl"></div>
+                  <button className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white text-amber-600 px-6 py-2 rounded-full font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                    SHOP NOW
+                  </button>
+                </div>
+                <div className="mt-4 text-center">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    {product.productName || "Wholesale Product"}
+                  </h3>
+                  {product.price && (
+                    <div className="flex justify-center items-center mb-2">
+                      <span className="text-amber-600 font-bold text-lg">₹{product.price}</span>
+                      {product.originalPrice && (
+                        <span className="text-gray-500 line-through text-sm ml-2">₹{product.originalPrice}</span>
+                      )}
+                    </div>
+                  )}
+                  {product.discount && (
+                    <div className="flex justify-center items-center mb-2">
+                      <span className="text-green-600 font-semibold text-sm">{product.discount}% OFF</span>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="mt-4 text-center">
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  {product.productName || "Wholesale Product"}
-                </h3>
-                {product.price && (
-                  <div className="flex justify-center items-center mb-2">
-                    <span className="text-amber-600 font-bold text-lg">₹{product.price}</span>
-                    {product.originalPrice && (
-                      <span className="text-gray-500 line-through text-sm ml-2">₹{product.originalPrice}</span>
-                    )}
-                  </div>
-                )}
-                {product.discount && (
-                  <div className="flex justify-center items-center mb-2">
-                    <span className="text-green-600 font-semibold text-sm">{product.discount}% OFF</span>
-                  </div>
-                )}
-              </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
@@ -139,46 +142,48 @@ export default function Wholesale() {
               </div>
             ) : products.length > 0 ? (
               products.slice(0, 8).map((product, index) => (
-                <div key={product.id || index} className="group text-center">
-                  <div className="mx-auto mb-4 h-48 w-48 flex items-center justify-center relative overflow-hidden">
-                    <img
-                      src={products[0]?.imageUrl || `/images/home-img${index === 1 ? 21 : index === 2 ? 22 : index + 17}.jpg`}
-                      alt={products[0]?.productName || `Wholesale Product ${index + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
-                      onError={(e) => {
-                        e.currentTarget.src = `/images/home-img${index === 1 ? 21 : index === 2 ? 22 : index + 17}.jpg`;
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-                      <h3 className="text-white text-sm font-bold mb-1 drop-shadow-lg">
-                        {products[0]?.productName || `Product ${index + 1}`}
-                      </h3>
-                      {products[0]?.price && (
-                        <button className="bg-black text-white px-4 py-1 text-xs font-medium transition-all transform hover:scale-105 hover:bg-amber-600 mx-auto w-20">
-                          ₹{products[0]?.price}
-                        </button>
+                <Link key={product.id || index} href={`/product/${product.id}`}>
+                  <div className="group text-center cursor-pointer">
+                    <div className="mx-auto mb-4 h-48 w-48 flex items-center justify-center relative overflow-hidden">
+                      <img
+                        src={product.imageUrl || `/images/home-img${index === 1 ? 21 : index === 2 ? 22 : index + 17}.jpg`}
+                        alt={product.productName || `Wholesale Product ${index + 1}`}
+                        className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
+                        onError={(e) => {
+                          e.currentTarget.src = `/images/home-img${index === 1 ? 21 : index === 2 ? 22 : index + 17}.jpg`;
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+                        <h3 className="text-white text-sm font-bold mb-1 drop-shadow-lg">
+                          {product.productName || `Product ${index + 1}`}
+                        </h3>
+                        {product.price && (
+                          <button className="bg-black text-white px-4 py-1 text-xs font-medium transition-all transform hover:scale-105 hover:bg-amber-600 mx-auto w-20">
+                            ₹{product.price}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="p-3 bg-white">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-1">
+                        {product.productName || `Product ${index + 1}`}
+                      </h4>
+                      {product.price && (
+                        <div className="flex justify-center items-center mb-1">
+                          <span className="text-amber-600 font-bold text-sm">₹{product.price}</span>
+                          {product.originalPrice && (
+                            <span className="text-gray-500 line-through text-xs ml-2">₹{product.originalPrice}</span>
+                          )}
+                        </div>
+                      )}
+                      {product.discount && (
+                        <div className="flex justify-center items-center mb-1">
+                          <span className="text-green-600 font-semibold text-xs">{product.discount}% OFF</span>
+                        </div>
                       )}
                     </div>
                   </div>
-                  <div className="p-3 bg-white">
-                    <h4 className="text-sm font-semibold text-gray-900 mb-1">
-                      {products[0]?.productName || `Product ${index + 1}`}
-                    </h4>
-                    {products[0]?.price && (
-                      <div className="flex justify-center items-center mb-1">
-                        <span className="text-amber-600 font-bold text-sm">₹{products[0]?.price}</span>
-                        {products[0]?.originalPrice && (
-                          <span className="text-gray-500 line-through text-xs ml-2">₹{products[0]?.originalPrice}</span>
-                        )}
-                      </div>
-                    )}
-                    {products[0]?.discount && (
-                      <div className="flex justify-center items-center mb-1">
-                        <span className="text-green-600 font-semibold text-xs">{products[0]?.discount}% OFF</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                </Link>
               ))
             ) : (
               <div className="col-span-full text-center py-8">

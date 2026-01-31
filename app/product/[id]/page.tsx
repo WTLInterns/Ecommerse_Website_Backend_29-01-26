@@ -32,7 +32,7 @@ export default function ProductDetail({ params }: { params: { id: string } }) {
     const [cartLoading, setCartLoading] = useState(false);
     const [cartMessage, setCartMessage] = useState('');
     
-    const resolvedParams = use(params);
+    const resolvedParams = use(Promise.resolve(params));
 
     useEffect(() => {
         fetchProduct();
